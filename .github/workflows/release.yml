@@ -58,7 +58,7 @@ jobs:
           python -m venv /tmp/smoke-venv
           /tmp/smoke-venv/bin/pip install dist/*.whl
           (cd /tmp && /tmp/smoke-venv/bin/sebeni --help)
-          (cd /tmp && /tmp/smoke-venv/bin/python -c "import beni; assert beni.__version__ == '${EXPECTED_VERSION}', f'{beni.__version__!r} != ${EXPECTED_VERSION!r}'; print('Smoke test passed for sebeni', beni.__version__, 'from', beni.__file__)")
+          (cd /tmp && EXPECTED_VERSION="$EXPECTED_VERSION" /tmp/smoke-venv/bin/python -c 'import os, beni; exp = os.environ["EXPECTED_VERSION"]; assert beni.__version__ == exp, f"{beni.__version__!r} != {exp!r}"; print("Smoke test passed for sebeni", beni.__version__, "from", beni.__file__)')
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
