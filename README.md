@@ -5,6 +5,7 @@
 </p>
 
 [![docs](https://img.shields.io/badge/docs-Documentation-indigo)](https://mlsftwrs.github.io/sebeni)
+[![studio](https://img.shields.io/badge/studio-S%C9%9Bb%C9%9Bni%20Studio-10b981)](https://seben.robotsmali.org/download)
 [![site](https://img.shields.io/badge/home-seben.robotsmali.org-blue)](https://seben.robotsmali.org)
 [![hub](https://img.shields.io/badge/hub-mlsftwrs-yellow)](https://huggingface.co/mlsftwrs)
 [![github](https://img.shields.io/badge/code-mlsftwrs/sebeni-black)](https://github.com/mlsftwrs/sebeni)
@@ -19,26 +20,44 @@ extremely low-resource languages. One run is three stages:
 **Completions are morphological JSON, not a chatbot.**
 
 ```bash
-pip install "sebeni[train,distil] @ git+https://github.com/mlsftwrs/sebeni.git"
+pip install "sebeni[train,distil]"
 pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
 sebeni --help
 ```
 
+- Sɛbɛni Studio (desktop app): [seben.robotsmali.org/download](https://seben.robotsmali.org/download)
 - Docs: [mlsftwrs.github.io/sebeni](https://mlsftwrs.github.io/sebeni)
 - Project home: [seben.robotsmali.org](https://seben.robotsmali.org)
 - Hub org: [huggingface.co/mlsftwrs](https://huggingface.co/mlsftwrs)
 - Contact: [seben@robotsmali.org](mailto:seben@robotsmali.org)
 
+## Sɛbɛni Studio
+
+**Sɛbɛni Studio** is the native desktop workbench (Linux, macOS, and Windows) built on top of Sebeni, DabaX, and SEmbed for writing, reviewing, and building corpora in Malian languages.
+
+- **Download:** [seben.robotsmali.org/download](https://seben.robotsmali.org/download) (installers and checksums are published under [GitHub Releases](https://github.com/mlsftwrs/sebeni/releases/latest))
+- **Non-bypassable Language Guide:** live morphological spellcheck, dictionary lookup, and annotation backed by Sebeni models + DabaX + SEmbed
+- **Integrated Workspace:** local-first document editing, Jeliba Chat & Jeliba Flow, World Studio, voice input / spoken replies, and an MCP server (`SebeniStudio --mcp`) for coding and writing agents
+
 ## Install
 
 Python ≥ 3.10. The default extra does **not** install wxPython.
+
+Install the packaged release from PyPI and the headless Daba parser:
+
+```bash
+pip install "sebeni[train,distil]"
+pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
+```
+
+To install the latest unreleased `main` branch directly from GitHub:
 
 ```bash
 pip install "sebeni[train,distil] @ git+https://github.com/mlsftwrs/sebeni.git"
 pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
 ```
 
-From a clone, install Sebeni and then the same headless Daba parser:
+From a local clone:
 
 ```bash
 pip install -e ".[train,distil,dev]"
@@ -60,10 +79,18 @@ pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
 `vllm` is only used by GRPO with `trainer.use_vllm: true` on a CUDA machine;
 without CUDA or vllm, GRPO falls back to Hugging Face generation.
 
-On Linux, `pip install` also tries to download the
+On Linux, source installs (`pip install -e .` or `git+https://...`) also try to download the
 [K-Veritas](https://kveritas.org/docs) binary (from `27-GROUP/kveritas-releases`)
 into the environment `bin/`, then `/usr/local/bin`, then `~/.local/bin`, when
-`kveritas` is not already on `PATH`. It is optional; without it Sebeni warns
+`kveritas` is not already on `PATH`. Pre-built wheels do not run `setup.py`
+post-install hooks; if you install from a wheel and want K-Veritas on Linux,
+download it directly:
+
+```bash
+curl -fsSL https://github.com/27-GROUP/kveritas-releases/raw/main/bin/kveritas-linux-amd64 -o ~/.local/bin/kveritas && chmod +x ~/.local/bin/kveritas
+```
+
+It is optional; without it Sebeni warns
 and runs unmonitored. With `--kveritas` (or `experiment.kveritas: true`),
 `sebeni exp`, `train` and `eval` re-launch themselves once under `kveritas run`;
 do not wrap them in `kveritas run` yourself. `experiment.kveritas_local: true`

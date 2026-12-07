@@ -31,14 +31,16 @@ languages. One run is three stages:
 Completions are morphological JSON (`tokens`), not a chatbot.
 
 ```bash
-pip install "sebeni[train,distil] @ git+https://github.com/mlsftwrs/sebeni.git"
+pip install "sebeni[train,distil]"
 pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
 sebeni --help
 ```
 
 [Get started](getting-started.md){ .md-button }
 [Run an experiment](experiments.md){ .md-button }
+[Download Sɛbɛni Studio](https://seben.robotsmali.org/download){ .md-button }
 
+Sɛbɛni Studio: [seben.robotsmali.org/download](https://seben.robotsmali.org/download).
 Public docs: [mlsftwrs.github.io/sebeni](https://mlsftwrs.github.io/sebeni).
 Project home: [seben.robotsmali.org](https://seben.robotsmali.org).
 Code: [github.com/mlsftwrs/sebeni](https://github.com/mlsftwrs/sebeni).

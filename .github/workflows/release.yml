@@ -1,0 +1,109 @@
+name: release-python
+
+on:
+  push:
+    tags:
+      - "py-v*"
+  workflow_dispatch:
+    inputs:
+      publish_pypi:
+        description: "Publish built distributions to PyPI (requires Trusted Publisher)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and validate wheel & sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify tag matches pyproject.toml version
+        if: github.ref_type == 'tag'
+        shell: python
+        run: |
+          import os, pathlib, tomllib
+          tag = os.environ["GITHUB_REF_NAME"]
+          assert tag.startswith("py-v"), f"Unexpected tag format: {tag}"
+          tag_version = tag.removeprefix("py-v")
+          pyproject_version = tomllib.loads(
+              pathlib.Path("pyproject.toml").read_text(encoding="utf-8")
+          )["project"]["version"]
+          assert tag_version == pyproject_version, (
+              f"Tag version {tag_version!r} != pyproject.toml version {pyproject_version!r}"
+          )
+          print(f"Verified version match: {pyproject_version}")
+
+      - name: Install build and twine
+        run: python -m pip install --upgrade pip build twine
+
+      - name: Build wheel and sdist
+        run: python -m build
+
+      - name: Validate distributions with twine
+        run: twine check dist/*
+
+      - name: Smoke-test wheel install in clean venv
+        run: |
+          EXPECTED_VERSION=$(python -c "import pathlib, tomllib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])")
+          python -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/pip install dist/*.whl
+          (cd /tmp && /tmp/smoke-venv/bin/sebeni --help)
+          (cd /tmp && /tmp/smoke-venv/bin/python -c "import beni; assert beni.__version__ == '${EXPECTED_VERSION}', f'{beni.__version__!r} != ${EXPECTED_VERSION!r}'; print('Smoke test passed for sebeni', beni.__version__, 'from', beni.__file__)")
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  github-release:
+    name: Attach wheel & sdist to non-latest GitHub Release
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'py-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish GitHub Release (keep Sɛbɛni Studio as Latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Sebeni Python ${{ github.ref_name }}"
+          make_latest: false
+          generate_release_notes: true
+          files: dist/*
+
+  pypi-publish:
+    name: Publish to PyPI (OIDC Trusted Publishing)
+    if: (github.ref_type == 'tag' && startsWith(github.ref_name, 'py-v')) || inputs.publish_pypi == true
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/sebeni
+    permissions:
+      id-token: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -23,3 +23,15 @@ def test_quantisation_deps_are_train_only():
     train = " ".join(PYPROJECT["project"]["optional-dependencies"]["train"])
     for dep in ("torchao", "bitsandbytes"):
         assert dep not in core and dep in train
+
+
+def test_studio_url_and_packaged_assets_present():
+    urls = PYPROJECT["project"]["urls"]
+    assert urls["Sɛbɛni Studio"] == "https://seben.robotsmali.org/download"
+    for rel in (
+        "beni/data/presets",
+        "beni/data/baselines",
+        "beni/core/hub/templates",
+    ):
+        path = Path(rel)
+        assert path.is_dir() and any(path.iterdir()), f"Missing packaged dir: {rel}"

@@ -10,12 +10,21 @@ Public docs: [https://mlsftwrs.github.io/sebeni](https://mlsftwrs.github.io/sebe
 
 ## Install
 
-Python ≥ 3.10. Primary install is GitHub (not an editable checkout):
+Python ≥ 3.10. Install the packaged release from PyPI and the headless Daba parser:
+
+```bash
+pip install "sebeni[train,distil]"
+pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
+sebeni --help
+```
+
+For the desktop writing and language-guide workbench (**Sɛbɛni Studio**), download the installer at [seben.robotsmali.org/download](https://seben.robotsmali.org/download).
+
+To install the latest unreleased `main` branch from GitHub:
 
 ```bash
 pip install "sebeni[train,distil] @ git+https://github.com/mlsftwrs/sebeni.git"
 pip install "daba @ git+https://github.com/maslinych/daba.git" --no-deps
-sebeni --help
 ```
 
 | Extra | What |
